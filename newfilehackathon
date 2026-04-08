@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarbonChain — Decentralized Carbon Credit Marketplace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f0a;
+    --bg2: #0f1a0f;
+    --surface: #111c11;
+    --surface2: #162016;
+    --border: #1e2e1e;
+    --green: #22c55e;
+    --green2: #16a34a;
+    --green-dim: rgba(34,197,94,0.12);
+    --green-glow: rgba(34,197,94,0.25);
+    --accent: #4ade80;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --text: #e8f5e8;
+    --text2: #9ab89a;
+    --text3: #5a7a5a;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --display: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(10,15,10,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--green);
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--text);
+    background: var(--surface);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .wallet-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    color: var(--green);
+    font-family: var(--mono);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .wallet-btn:hover { background: rgba(34,197,94,0.2); box-shadow: 0 0 20px var(--green-glow); }
+  .wallet-btn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    position: relative;
+    z-index: 1;
+    padding-top: 73px;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 80px 40px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--green-dim);
+    border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 100px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--green);
+    margin-bottom: 24px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  .hero h1 .highlight {
+    color: var(--green);
+    position: relative;
+  }
+
+  .hero p {
+    font-size: 17px;
+    color: var(--text2);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    padding: 14px 28px;
+    background: var(--green);
+    color: #0a0f0a;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+
+  .btn-primary:hover { background: var(--accent); transform: translateY(-1px); box-shadow: 0 8px 30px var(--green-glow); }
+
+  .btn-secondary {
+    padding: 14px 28px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+
+  .btn-secondary:hover { background: var(--surface); border-color: var(--text3); }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    max-width: 1200px;
+    margin: 0 auto 60px;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .stat-item {
+    background: var(--surface);
+    padding: 24px 28px;
+    transition: background 0.2s;
+  }
+
+  .stat-item:hover { background: var(--surface2); }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stat-value span {
+    font-size: 14px;
+    color: var(--green);
+    font-family: var(--mono);
+    font-weight: 400;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    max-width: 1200px;
+    margin: 0 auto 60px;
+    padding: 0 40px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .section-sub {
+    font-size: 13px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 28px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+
+  .tab {
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text3);
+    transition: all 0.15s;
+    border: none;
+    background: transparent;
+    font-family: var(--sans);
+  }
+
+  .tab.active {
+    background: var(--bg2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* ── LISTING GRID ── */
+  .listing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .listing-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .listing-card:hover {
+    border-color: rgba(34,197,94,0.3);
+    box-shadow: 0 0 30px rgba(34,197,94,0.08);
+    transform: translateY(-2px);
+  }
+
+  .card-banner {
+    height: 6px;
+    background: linear-gradient(90deg, var(--green2), var(--green));
+  }
+
+  .card-content { padding: 20px; }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .card-type-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: var(--green-dim);
+    border-radius: 6px;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .verified-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--green);
+    font-family: var(--mono);
+  }
+
+  .card-title {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .card-location {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .card-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .metric {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+
+  .metric-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  .metric-value {
+    font-size: 17px;
+    font-weight: 600;
+    font-family: var(--display);
+    color: var(--text);
+  }
+
+  .metric-value.green { color: var(--green); }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .seller-info {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text3);
+  }
+
+  .buy-btn {
+    padding: 8px 20px;
+    background: var(--green);
+    color: #0a0f0a;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+
+  .buy-btn:hover { background: var(--accent); box-shadow: 0 4px 15px var(--green-glow); }
+
+  /* ── PROJECT SUBMIT FORM ── */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  input, select, textarea {
+    padding: 12px 16px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(34,197,94,0.5);
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.08);
+  }
+
+  select option { background: var(--surface); }
+  textarea { resize: vertical; min-height: 100px; }
+
+  /* ── DASHBOARD ── */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .dash-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dash-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    background: var(--green-dim);
+    border-radius: 0 0 0 80px;
+  }
+
+  .dash-card-icon {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+
+  .dash-card-label {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .dash-card-value {
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .dash-card-change {
+    font-size: 12px;
+    color: var(--green);
+    font-family: var(--mono);
+    margin-top: 4px;
+  }
+
+  /* ── TRANSACTION TABLE ── */
+  .table-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .table-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    padding: 12px 24px;
+    text-align: left;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody td {
+    padding: 14px 24px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  .tx-hash {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--green);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 500;
+  }
+
+  .status-badge.confirmed { background: rgba(34,197,94,0.15); color: var(--green); }
+  .status-badge.pending { background: rgba(245,158,11,0.15); color: var(--amber); }
+  .status-badge.failed { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 480px;
+    width: 100%;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .modal-subtitle { font-size: 14px; color: var(--text3); margin-bottom: 24px; }
+
+  .amount-input-wrapper {
+    display: flex;
+    align-items: center;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .amount-input-wrapper input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 24px;
+    font-family: var(--display);
+    font-weight: 700;
+  }
+
+  .amount-suffix {
+    padding: 0 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text3);
+    border-left: 1px solid var(--border);
+    height: 50px;
+    display: flex;
+    align-items: center;
+  }
+
+  .price-preview {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .price-row.total {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+
+  .modal-actions { display: flex; gap: 10px; }
+
+  /* ── SECURITY PANEL ── */
+  .security-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .security-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+
+  .security-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .security-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+  }
+
+  .icon-green { background: var(--green-dim); }
+  .icon-amber { background: rgba(245,158,11,0.12); }
+  .icon-red { background: rgba(239,68,68,0.12); }
+  .icon-blue { background: rgba(59,130,246,0.12); }
+
+  .security-card-title {
+    font-family: var(--display);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .security-check-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .security-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .check-icon { font-size: 14px; }
+  .check-icon.ok { color: var(--green); }
+  .check-icon.warn { color: var(--amber); }
+  .check-icon.err { color: var(--red); }
+
+  /* ── TOAST ── */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    backdrop-filter: blur(20px);
+    border: 1px solid;
+    animation: slideIn 0.3s ease;
+    max-width: 360px;
+  }
+
+  .toast.success { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.3); color: var(--green); }
+  .toast.error { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: var(--red); }
+  .toast.info { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: var(--blue); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ── PAGE SECTIONS ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── SEARCH & FILTER ── */
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    font-family: var(--sans);
+  }
+
+  .search-input:focus { border-color: rgba(34,197,94,0.4); }
+
+  .filter-select {
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text2);
+    font-size: 13px;
+    font-family: var(--mono);
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text3);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-text { font-size: 15px; }
+
+  /* ── LOADING ── */
+  .loading-spinner {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .hero { padding: 40px 20px 30px; }
+    .section { padding: 0 20px; }
+    .stats-bar { grid-template-columns: 1fr 1fr; padding: 0 20px; }
+    .listing-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .dashboard-grid { grid-template-columns: 1fr 1fr; }
+    .security-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="nav-logo" onclick="showPage('marketplace')">
+    <div class="logo-icon">🌿</div>
+    CarbonChain
+  </a>
+  <ul class="nav-links">
+    <li><a onclick="showPage('marketplace')" id="nav-marketplace" class="active">Marketplace</a></li>
+    <li><a onclick="showPage('projects')" id="nav-projects">Projects</a></li>
+    <li><a onclick="showPage('dashboard')" id="nav-dashboard">Dashboard</a></li>
+    <li><a onclick="showPage('security')" id="nav-security">Security</a></li>
+    <li><a onclick="showPage('submit')" id="nav-submit">Submit Project</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="wallet-btn" onclick="connectWallet()" id="walletBtn">
+      <div class="dot"></div>
+      <span id="walletText">Connect Wallet</span>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════
+     PAGE: MARKETPLACE
+═══════════════════════════════════ -->
+<div class="page active" id="page-marketplace">
+  <div class="hero">
+    <div class="hero-badge">⛓️ Blockchain Verified &nbsp;·&nbsp; Zero Fraud</div>
+    <h1>Trade Carbon Credits<br>on the <span class="highlight">Blockchain</span></h1>
+    <p>Decentralized marketplace jahan certified carbon credits transparently trade hote hain. Har credit IoT sensors aur satellite data se verify hota hai.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="showPage('submit')">🌱 Project Submit Karein</button>
+      <button class="btn-secondary" onclick="document.getElementById('listings-section').scrollIntoView({behavior:'smooth'})">Listings Dekhein →</button>
+    </div>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-label">Active Listings</div>
+      <div class="stat-value" id="stat-listings">247 <span>credits</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Total Volume</div>
+      <div class="stat-value" id="stat-volume">₹4.2M <span>traded</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">CO₂ Offset</div>
+      <div class="stat-value" id="stat-co2">18,420 <span>tonnes</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Projects Verified</div>
+      <div class="stat-value" id="stat-projects">89 <span>active</span></div>
+    </div>
+  </div>
+
+  <!-- LISTINGS -->
+  <div class="section" id="listings-section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Active Listings</div>
+        <div class="section-sub">Real-time blockchain data</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input class="search-input" placeholder="🔍 Project ya location dhundein..." id="searchInput" oninput="filterListings()">
+      <select class="filter-select" id="typeFilter" onchange="filterListings()">
+        <option value="">Sabhi Types</option>
+        <option value="REFORESTATION">🌳 Reforestation</option>
+        <option value="SOLAR">☀️ Solar Energy</option>
+        <option value="WIND">💨 Wind Energy</option>
+        <option value="METHANE">♻️ Methane Capture</option>
+        <option value="OCEAN">🌊 Ocean</option>
+      </select>
+      <select class="filter-select" id="sortFilter" onchange="filterListings()">
+        <option value="newest">Newest First</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="co2">CO₂ Amount</option>
+      </select>
+    </div>
+
+    <div class="listing-grid" id="listingGrid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE: PROJECTS
+═══════════════════════════════════ -->
+<div class="page" id="page-projects">
+  <div class="section" style="padding-top: 40px;">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Verified Projects</div>
+        <div class="section-sub">Blockchain-registered carbon offset projects</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="setProjectTab('all', this)">Sabhi Projects</button>
+      <button class="tab" onclick="setProjectTab('REFORESTATION', this)">🌳 Reforestation</button>
+      <button class="tab" onclick="setProjectTab('SOLAR', this)">☀️ Solar</button>
+      <button class="tab" onclick="setProjectTab('WIND', this)">💨 Wind</button>
+    </div>
+
+    <div class="listing-grid" id="projectGrid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE: DASHBOARD
+═══════════════════════════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="section" style="padding-top: 40px;">
+    <div class="section-header">
+      <div class="section-title">My Dashboard</div>
+      <div class="section-sub" id="dashWalletAddr">Connect wallet to view</div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="dash-card">
+        <div class="dash-card-icon">💼</div>
+        <div class="dash-card-label">My Portfolio</div>
+        <div class="dash-card-value" id="portfolioValue">0</div>
+        <div class="dash-card-change">Credits held</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-icon">🌿</div>
+        <div class="dash-card-label">CO₂ Offset</div>
+        <div class="dash-card-value" id="offsetValue">0t</div>
+        <div class="dash-card-change">Total retired</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-icon">📈</div>
+        <div class="dash-card-label">Trading Volume</div>
+        <div class="dash-card-value" id="volumeValue">₹0</div>
+        <div class="dash-card-change">Total traded</div>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="table-wrapper">
+      <div class="table-header">
+        <div class="section-title" style="font-size:16px;">Transaction History</div>
+        <div class="section-sub">Last 30 days</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Tx Hash</th>
+            <th>Project</th>
+            <th>Amount</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="txTableBody">
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="empty-icon">🔗</div>
+                <div class="empty-text">Wallet connect karein apna transaction history dekhne ke liye</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE: SECURITY
+═══════════════════════════════════ -->
+<div class="page" id="page-security">
+  <div class="section" style="padding-top: 40px;">
+    <div class="section-header">
+      <div class="section-title">🔐 Security Architecture</div>
+      <div class="section-sub">Multi-layer cybersecurity overview</div>
+    </div>
+
+    <div class="security-grid">
+      <div class="security-card">
+        <div class="security-card-header">
+          <div class="security-icon icon-green">🔑</div>
+          <div>
+            <div class="security-card-title">Identity & Auth</div>
+            <div style="font-size:12px;color:var(--text3);">Layer 1 — Zero Trust</div>
+          </div>
+        </div>
+        <ul class="security-check-list">
+          <li class="security-check"><span class="check-icon ok">✓</span> Wallet-based Cryptographic Auth</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Nonce-based Replay Attack Prevention</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> JWT with Session Invalidation</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Decentralized Identity (DID)</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> KYC Verification for Issuers</li>
+        </ul>
+      </div>
+
+      <div class="security-card">
+        <div class="security-card-header">
+          <div class="security-icon icon-blue">📜</div>
+          <div>
+            <div class="security-card-title">Smart Contract Security</div>
+            <div style="font-size:12px;color:var(--text3);">Layer 2 — On-Chain</div>
+          </div>
+        </div>
+        <ul class="security-check-list">
+          <li class="security-check"><span class="check-icon ok">✓</span> ReentrancyGuard (CEI Pattern)</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> OpenZeppelin Security Libraries</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Role-Based Access Control (RBAC)</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Emergency Pause Mechanism</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Double-Counting Prevention Registry</li>
+        </ul>
+      </div>
+
+      <div class="security-card">
+        <div class="security-card-header">
+          <div class="security-icon icon-amber">🛡️</div>
+          <div>
+            <div class="security-card-title">Network Security</div>
+            <div style="font-size:12px;color:var(--text3);">Layer 3 — Infrastructure</div>
+          </div>
+        </div>
+        <ul class="security-check-list">
+          <li class="security-check"><span class="check-icon ok">✓</span> Rate Limiting (200 req/15min)</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> DDoS Auto-block</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Helmet.js Security Headers</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> CORS Restriction</li>
+          <li class="security-check"><span class="check-icon warn">⚠</span> 51% Attack Monitoring (PoS)</li>
+        </ul>
+      </div>
+
+      <div class="security-card">
+        <div class="security-card-header">
+          <div class="security-icon icon-red">🕵️</div>
+          <div>
+            <div class="security-card-title">Fraud Detection</div>
+            <div style="font-size:12px;color:var(--text3);">Layer 4 — Marketplace</div>
+          </div>
+        </div>
+        <ul class="security-check-list">
+          <li class="security-check"><span class="check-icon ok">✓</span> Wash Trading Detection Algorithm</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Large Transfer Anomaly Alerts</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Ghost Credit Prevention (IoT)</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Multi-sig for Admin Actions</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Immutable Audit Logs</li>
+        </ul>
+      </div>
+
+      <div class="security-card">
+        <div class="security-card-header">
+          <div class="security-icon icon-blue">🗄️</div>
+          <div>
+            <div class="security-card-title">Data Integrity</div>
+            <div style="font-size:12px;color:var(--text3);">Layer 5 — Storage</div>
+          </div>
+        </div>
+        <ul class="security-check-list">
+          <li class="security-check"><span class="check-icon ok">✓</span> IPFS Decentralized Storage</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Merkle Proof Verification</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Content-Addressed Files (CID)</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Encrypted Sensitive Metadata</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Tamper-Proof Blockchain Records</li>
+        </ul>
+      </div>
+
+      <div class="security-card">
+        <div class="security-card-header">
+          <div class="security-icon icon-green">📊</div>
+          <div>
+            <div class="security-card-title">Monitoring & Response</div>
+            <div style="font-size:12px;color:var(--text3);">Layer 6 — Operations</div>
+          </div>
+        </div>
+        <ul class="security-check-list">
+          <li class="security-check"><span class="check-icon ok">✓</span> Real-time SIEM Integration</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> On-chain Anomaly Detection</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Bug Bounty Program Active</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Incident Response Playbooks</li>
+          <li class="security-check"><span class="check-icon ok">✓</span> Third-party Security Audits</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Live Security Events -->
+    <div style="margin-top: 24px;">
+      <div class="section-header">
+        <div class="section-title" style="font-size:18px;">🚨 Recent Security Events</div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Event Type</th>
+              <th>IP Address</th>
+              <th>Details</th>
+              <th>Severity</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="securityEventsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE: SUBMIT PROJECT
+═══════════════════════════════════ -->
+<div class="page" id="page-submit">
+  <div class="section" style="padding-top: 40px; max-width: 800px;">
+    <div class="section-header">
+      <div>
+        <div class="section-title">🌱 New Carbon Project Submit Karein</div>
+        <div class="section-sub">Sabhi fields required hain. Verification ke baad credits issue honge.</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Project Name *</label>
+          <input type="text" id="f-name" placeholder="e.g., Amazon Reforestation Initiative">
+        </div>
+        <div class="form-group">
+          <label>Project Type *</label>
+          <select id="f-type">
+            <option value="">Type select karein</option>
+            <option value="REFORESTATION">🌳 Reforestation</option>
+            <option value="SOLAR">☀️ Solar Energy</option>
+            <option value="WIND">💨 Wind Energy</option>
+            <option value="METHANE_CAPTURE">♻️ Methane Capture</option>
+            <option value="ENERGY_EFFICIENCY">⚡ Energy Efficiency</option>
+            <option value="OCEAN">🌊 Ocean Carbon</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Location *</label>
+          <input type="text" id="f-location" placeholder="e.g., Uttarakhand, India">
+        </div>
+        <div class="form-group">
+          <label>Vintage Year *</label>
+          <input type="number" id="f-year" placeholder="2024" min="2000" max="2030">
+        </div>
+        <div class="form-group">
+          <label>CO₂ Reduction (Tonnes) *</label>
+          <input type="number" id="f-co2" placeholder="e.g., 5000" min="1">
+        </div>
+        <div class="form-group">
+          <label>Price per Credit (ETH) *</label>
+          <input type="number" id="f-price" placeholder="e.g., 0.05" step="0.001" min="0">
+        </div>
+        <div class="form-group full">
+          <label>Project Description *</label>
+          <textarea id="f-desc" placeholder="Project ke baare mein detail mein likhein — methodology, area, expected impact..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Verification Documents</label>
+          <input type="file" id="f-docs" accept=".pdf,.jpg,.png" multiple>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px;">Satellite images, audit reports, methodology docs (max 50MB each)</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px; display: flex; gap: 12px; align-items: center;">
+        <button class="btn-primary" onclick="submitProject()" id="submitBtn">
+          🚀 Project Submit Karein
+        </button>
+        <button class="btn-secondary" onclick="clearForm()">Clear</button>
+        <div id="submitStatus" style="font-size:13px;color:var(--text3);"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- BUY MODAL -->
+<div class="modal-overlay" id="buyModal">
+  <div class="modal">
+    <div class="modal-title" id="modalProjectName">Credits Kharidein</div>
+    <div class="modal-subtitle" id="modalProjectType">Verified Carbon Credit</div>
+
+    <div style="margin-bottom:12px;">
+      <label style="display:block;margin-bottom:8px;">Quantity (Credits)</label>
+      <div class="amount-input-wrapper">
+        <input type="number" id="buyAmount" value="1" min="1" oninput="updatePricePreview()">
+        <div class="amount-suffix">Tonnes CO₂</div>
+      </div>
+    </div>
+
+    <div class="price-preview">
+      <div class="price-row">
+        <span>Price per credit</span>
+        <span id="pricePerUnit">—</span>
+      </div>
+      <div class="price-row">
+        <span>Platform fee (2.5%)</span>
+        <span id="platformFee">—</span>
+      </div>
+      <div class="price-row total">
+        <span>Total</span>
+        <span id="totalPrice">—</span>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-primary" style="flex:1;" onclick="confirmBuy()">✅ Confirm Purchase</button>
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────
+const state = {
+  wallet: null,
+  currentPage: 'marketplace',
+  listings: [],
+  projects: [],
+  selectedListing: null,
+};
+
+// ─── MOCK DATA ───────────────────────────────────────
+const MOCK_LISTINGS = [
+  { id: 1, tokenId: 1, projectName: 'Amazon Reforestation Initiative', type: 'REFORESTATION', location: 'Pará, Brazil', amount: 500, pricePerUnit: 0.04, co2Tonnes: 500, verified: true, seller: '0x1a2b...c3d4', vintage: 2024, description: 'Large-scale reforestation of degraded Amazon land with native species.' },
+  { id: 2, tokenId: 2, projectName: 'Rajasthan Solar Farm', type: 'SOLAR', location: 'Jodhpur, Rajasthan', amount: 1200, pricePerUnit: 0.03, co2Tonnes: 1200, verified: true, seller: '0x5e6f...7a8b', vintage: 2023, description: '100MW solar installation replacing coal power in Rajasthan grid.' },
+  { id: 3, tokenId: 3, projectName: 'Gujarat Wind Energy Project', type: 'WIND', location: 'Kutch, Gujarat', amount: 800, pricePerUnit: 0.035, co2Tonnes: 800, verified: true, seller: '0x9c0d...e1f2', vintage: 2024, description: 'Offshore wind turbines generating clean energy for coastal communities.' },
+  { id: 4, tokenId: 4, projectName: 'Sundarbans Mangrove Conservation', type: 'REFORESTATION', location: 'West Bengal, India', amount: 300, pricePerUnit: 0.055, co2Tonnes: 300, verified: true, seller: '0x3a4b...5c6d', vintage: 2024, description: 'Protecting and restoring Sundarbans mangroves — critical carbon sinks.' },
+  { id: 5, tokenId: 5, projectName: 'Punjab Methane Capture', type: 'METHANE', location: 'Ludhiana, Punjab', amount: 650, pricePerUnit: 0.042, co2Tonnes: 650, verified: true, seller: '0x7e8f...9a0b', vintage: 2023, description: 'Agricultural biogas capture from dairy farms reducing methane emissions.' },
+  { id: 6, tokenId: 6, projectName: 'Kerala Ocean Carbon Project', type: 'OCEAN', location: 'Kochi, Kerala', amount: 200, pricePerUnit: 0.08, co2Tonnes: 200, verified: true, seller: '0xb1c2...d3e4', vintage: 2024, description: 'Seaweed farming and ocean alkalinity enhancement in Arabian Sea.' },
+];
+
+const MOCK_SECURITY_EVENTS = [
+  { type: 'RATE_LIMIT_EXCEEDED', ip: '192.168.1.105', detail: 'API /auth/verify — 50 requests/min', severity: 'WARNING', time: '2 min ago' },
+  { type: 'LARGE_TRANSFER_DETECTED', ip: '10.0.0.22', detail: 'Transfer: 15,000 credits (TokenID #3)', severity: 'WARNING', time: '8 min ago' },
+  { type: 'AUTH_FAILED', ip: '203.45.78.9', detail: 'Invalid signature — wallet 0xabcd...', severity: 'ERROR', time: '15 min ago' },
+  { type: 'LOGIN_SUCCESS', ip: '122.163.45.78', detail: 'Wallet 0x1a2b...c3d4 authenticated', severity: 'INFO', time: '22 min ago' },
+  { type: 'CREDIT_VERIFIED', ip: '10.0.0.1', detail: 'Verifier approved Project #4 — 300 tonnes', severity: 'INFO', time: '1 hr ago' },
+];
+
+const MOCK_TRANSACTIONS = [
+  { hash: '0xa1b2c3d4...', project: 'Amazon Reforestation', amount: 50, price: '2.0 ETH', status: 'confirmed', date: '2024-01-15' },
+  { hash: '0xe5f6a7b8...', project: 'Rajasthan Solar Farm', amount: 100, price: '3.0 ETH', status: 'confirmed', date: '2024-01-12' },
+  { hash: '0xc9d0e1f2...', project: 'Gujarat Wind Energy', amount: 25, price: '0.875 ETH', status: 'pending', date: '2024-01-10' },
+];
+
+// ─── PAGE NAVIGATION ─────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page)?.classList.add('active');
+  state.currentPage = page;
+
+  if (page === 'marketplace') renderListings(MOCK_LISTINGS);
+  if (page === 'projects') renderProjects(MOCK_LISTINGS);
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'security') renderSecurityEvents();
+}
+
+// ─── WALLET ──────────────────────────────────────────
+async function connectWallet() {
+  if (state.wallet) {
+    showToast('Wallet already connected!', 'info');
+    return;
+  }
+
+  if (typeof window.ethereum !== 'undefined') {
+    try {
+      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      state.wallet = accounts[0];
+      updateWalletUI();
+      showToast('✅ Wallet connected: ' + truncate(state.wallet), 'success');
+    } catch (e) {
+      showToast('❌ Wallet connection rejected', 'error');
+    }
+  } else {
+    // Demo mode
+    state.wallet = '0x' + Math.random().toString(16).slice(2, 42);
+    updateWalletUI();
+    showToast('🎭 Demo mode: ' + truncate(state.wallet), 'info');
+  }
+}
+
+function updateWalletUI() {
+  const btn = document.getElementById('walletBtn');
+  const txt = document.getElementById('walletText');
+  txt.textContent = truncate(state.wallet);
+  btn.style.color = 'var(--green)';
+
+  // Update dashboard
+  document.getElementById('dashWalletAddr').textContent = state.wallet;
+  renderDashboard();
+}
+
+// ─── RENDER LISTINGS ─────────────────────────────────
+function renderListings(data) {
+  const grid = document.getElementById('listingGrid');
+  if (!data.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><div class="empty-text">Koi listing nahi mili</div></div>`;
+    return;
+  }
+  grid.innerHTML = data.map(l => listingCardHTML(l, true)).join('');
+}
+
+function renderProjects(data) {
+  const grid = document.getElementById('projectGrid');
+  grid.innerHTML = data.map(l => listingCardHTML(l, false)).join('');
+}
+
+const TYPE_ICONS = { REFORESTATION: '🌳', SOLAR: '☀️', WIND: '💨', METHANE: '♻️', OCEAN: '🌊', ENERGY_EFFICIENCY: '⚡' };
+const TYPE_LABELS = { REFORESTATION: 'Reforestation', SOLAR: 'Solar Energy', WIND: 'Wind Energy', METHANE: 'Methane Capture', OCEAN: 'Ocean Carbon', ENERGY_EFFICIENCY: 'Energy Efficiency' };
+
+function listingCardHTML(l, showBuy) {
+  const icon = TYPE_ICONS[l.type] || '🌿';
+  const label = TYPE_LABELS[l.type] || l.type;
+  return `
+  <div class="listing-card" onclick="${showBuy ? `openBuyModal(${l.id})` : ''}">
+    <div class="card-banner"></div>
+    <div class="card-content">
+      <div class="card-header">
+        <div class="card-type-badge">${icon} ${label}</div>
+        ${l.verified ? '<div class="verified-badge">✓ Verified</div>' : '<div class="verified-badge" style="color:var(--amber)">⏳ Pending</div>'}
+      </div>
+      <div class="card-title">${l.projectName}</div>
+      <div class="card-location">📍 ${l.location}</div>
+      <div class="card-metrics">
+        <div class="metric">
+          <div class="metric-label">Available</div>
+          <div class="metric-value">${l.amount.toLocaleString()}</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Price / Credit</div>
+          <div class="metric-value green">${l.pricePerUnit} ETH</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">CO₂ Offset</div>
+          <div class="metric-value">${l.co2Tonnes}t</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Vintage</div>
+          <div class="metric-value">${l.vintage}</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="seller-info">Seller: ${l.seller}</div>
+        ${showBuy ? `<button class="buy-btn" onclick="event.stopPropagation();openBuyModal(${l.id})">Buy Credits</button>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── FILTER ──────────────────────────────────────────
+function filterListings() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const type = document.getElementById('typeFilter').value;
+  const sort = document.getElementById('sortFilter').value;
+
+  let filtered = MOCK_LISTINGS.filter(l => {
+    const matchSearch = !search || l.projectName.toLowerCase().includes(search) || l.location.toLowerCase().includes(search);
+    const matchType = !type || l.type === type;
+    return matchSearch && matchType;
+  });
+
+  if (sort === 'price-asc') filtered.sort((a, b) => a.pricePerUnit - b.pricePerUnit);
+  else if (sort === 'price-desc') filtered.sort((a, b) => b.pricePerUnit - a.pricePerUnit);
+  else if (sort === 'co2') filtered.sort((a, b) => b.co2Tonnes - a.co2Tonnes);
+
+  renderListings(filtered);
+}
+
+function setProjectTab(type, el) {
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = type === 'all' ? MOCK_LISTINGS : MOCK_LISTINGS.filter(l => l.type === type);
+  renderProjects(filtered);
+}
+
+// ─── BUY MODAL ───────────────────────────────────────
+function openBuyModal(listingId) {
+  if (!state.wallet) {
+    showToast('⚠️ Pehle wallet connect karein', 'error');
+    connectWallet();
+    return;
+  }
+  const listing = MOCK_LISTINGS.find(l => l.id === listingId);
+  state.selectedListing = listing;
+
+  document.getElementById('modalProjectName').textContent = listing.projectName;
+  document.getElementById('modalProjectType').textContent = `${TYPE_ICONS[listing.type]} ${TYPE_LABELS[listing.type]} · ${listing.vintage}`;
+  document.getElementById('buyAmount').value = 1;
+  document.getElementById('buyAmount').max = listing.amount;
+  updatePricePreview();
+
+  document.getElementById('buyModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('buyModal').classList.remove('open');
+  state.selectedListing = null;
+}
+
+function updatePricePreview() {
+  const l = state.selectedListing;
+  if (!l) return;
+  const amt = parseInt(document.getElementById('buyAmount').value) || 0;
+  const subtotal = amt * l.pricePerUnit;
+  const fee = subtotal * 0.025;
+  const total = subtotal + fee;
+  document.getElementById('pricePerUnit').textContent = l.pricePerUnit + ' ETH';
+  document.getElementById('platformFee').textContent = fee.toFixed(4) + ' ETH';
+  document.getElementById('totalPrice').textContent = total.toFixed(4) + ' ETH';
+}
+
+async function confirmBuy() {
+  const amt = parseInt(document.getElementById('buyAmount').value);
+  if (!amt || amt < 1) { showToast('Valid amount darj karein', 'error'); return; }
+
+  showToast('⏳ Transaction processing...', 'info');
+  closeModal();
+
+  // Simulate blockchain transaction
+  await sleep(2000);
+  showToast(`✅ ${amt} credits kharid liye! CO₂: ${amt}t offset hogi.`, 'success');
+
+  // Add to dashboard
+  MOCK_TRANSACTIONS.unshift({
+    hash: '0x' + Math.random().toString(16).slice(2, 18) + '...',
+    project: state.selectedListing?.projectName || 'Carbon Credit',
+    amount: amt,
+    price: (amt * (state.selectedListing?.pricePerUnit || 0.04) * 1.025).toFixed(3) + ' ETH',
+    status: 'confirmed',
+    date: new Date().toISOString().split('T')[0]
+  });
+}
+
+// ─── DASHBOARD ───────────────────────────────────────
+function renderDashboard() {
+  // Portfolio stats
+  document.getElementById('portfolioValue').textContent = state.wallet ? '175' : '0';
+  document.getElementById('offsetValue').textContent = state.wallet ? '175t' : '0t';
+  document.getElementById('volumeValue').textContent = state.wallet ? '₹1.2L' : '₹0';
+
+  // Transactions table
+  const tbody = document.getElementById('txTableBody');
+  if (!state.wallet) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🔗</div><div class="empty-text">Wallet connect karein</div></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = MOCK_TRANSACTIONS.map(tx => `
+    <tr>
+      <td><span class="tx-hash">${tx.hash}</span></td>
+      <td>${tx.project}</td>
+      <td>${tx.amount} credits</td>
+      <td>${tx.price}</td>
+      <td><span class="status-badge ${tx.status}">● ${tx.status}</span></td>
+      <td style="color:var(--text3)">${tx.date}</td>
+    </tr>
+  `).join('');
+}
+
+// ─── SECURITY EVENTS ─────────────────────────────────
+function renderSecurityEvents() {
+  const tbody = document.getElementById('securityEventsTable');
+  const severityColors = { INFO: 'confirmed', WARNING: 'pending', ERROR: 'failed', CRITICAL: 'failed' };
+  tbody.innerHTML = MOCK_SECURITY_EVENTS.map(e => `
+    <tr>
+      <td style="font-family:var(--mono);font-size:12px;">${e.type}</td>
+      <td style="font-family:var(--mono);color:var(--text3)">${e.ip}</td>
+      <td style="font-size:13px">${e.detail}</td>
+      <td><span class="status-badge ${severityColors[e.severity]}">${e.severity}</span></td>
+      <td style="color:var(--text3);font-size:12px">${e.time}</td>
+    </tr>
+  `).join('');
+}
+
+// ─── SUBMIT PROJECT ───────────────────────────────────
+async function submitProject() {
+  if (!state.wallet) { showToast('⚠️ Pehle wallet connect karein', 'error'); connectWallet(); return; }
+
+  const fields = {
+    name: document.getElementById('f-name').value.trim(),
+    type: document.getElementById('f-type').value,
+    location: document.getElementById('f-location').value.trim(),
+    year: document.getElementById('f-year').value,
+    co2: document.getElementById('f-co2').value,
+    price: document.getElementById('f-price').value,
+    desc: document.getElementById('f-desc').value.trim(),
+  };
+
+  const errors = [];
+  if (!fields.name || fields.name.length < 3) errors.push('Project name (min 3 chars)');
+  if (!fields.type) errors.push('Project type');
+  if (!fields.location) errors.push('Location');
+  if (!fields.year || fields.year < 2000) errors.push('Valid vintage year');
+  if (!fields.co2 || fields.co2 <= 0) errors.push('CO₂ tonnes');
+  if (!fields.price || fields.price <= 0) errors.push('Price per credit');
+  if (!fields.desc || fields.desc.length < 20) errors.push('Description (min 20 chars)');
+
+  if (errors.length) {
+    showToast('❌ Fill karein: ' + errors.join(', '), 'error');
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  const status = document.getElementById('submitStatus');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="loading-spinner" style="display:inline-block;vertical-align:middle;margin-right:8px;"></div> Submitting...';
+  status.textContent = '📡 IPFS par documents upload ho rahe hain...';
+
+  await sleep(1200);
+  status.textContent = '⛓️ Blockchain transaction pending...';
+  await sleep(1500);
+  status.textContent = '✅ Project submitted!';
+
+  // Add to listings
+  const newListing = {
+    id: MOCK_LISTINGS.length + 1,
+    tokenId: MOCK_LISTINGS.length + 1,
+    projectName: fields.name,
+    type: fields.type,
+    location: fields.location,
+    amount: parseInt(fields.co2),
+    pricePerUnit: parseFloat(fields.price),
+    co2Tonnes: parseInt(fields.co2),
+    verified: false,
+    seller: truncate(state.wallet),
+    vintage: parseInt(fields.year),
+    description: fields.desc,
+  };
+  MOCK_LISTINGS.push(newListing);
+
+  showToast('🎉 Project submit ho gaya! Review ke baad credits issue honge.', 'success');
+  btn.disabled = false;
+  btn.innerHTML = '🚀 Project Submit Karein';
+  clearForm();
+  status.textContent = '';
+
+  setTimeout(() => showPage('marketplace'), 2000);
+}
+
+function clearForm() {
+  ['f-name', 'f-type', 'f-location', 'f-year', 'f-co2', 'f-price', 'f-desc'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+// ─── TOAST ───────────────────────────────────────────
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(30px)'; toast.style.transition = '0.3s'; setTimeout(() => toast.remove(), 300); }, 3500);
+}
+
+// ─── UTILS ───────────────────────────────────────────
+function truncate(addr) {
+  if (!addr) return '';
+  return addr.slice(0, 6) + '...' + addr.slice(-4);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// Close modal on overlay click
+document.getElementById('buyModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ─── INIT ─────────────────────────────────────────────
+showPage('marketplace');
+</script>
+</body>
+</html>
